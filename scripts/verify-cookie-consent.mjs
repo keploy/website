@@ -244,10 +244,18 @@ try {
       await page.getByRole("heading", { name: "Customize Consent Preferences" }).waitFor({ state: "visible", timeout: 10000 });
 
       const modalText = await page.getByRole("dialog").innerText();
-      assert.ok(
-        modalText.includes("Storylane — interactive product demo on keploy.io/plugins"),
-        "Preferences modal must list Storylane under Functional"
-      );
+      for (const expectedText of [
+        "Chatwoot — support chat widget on keploy.io",
+        "Google Reader Revenue Manager — reader engagement tools on blog pages",
+        "Storylane — interactive product demo on keploy.io/plugins",
+        "YouTube (privacy-enhanced) — embedded videos on keploy.io/thank-you and keploy.io/affiliates-program",
+        "applies across keploy.io",
+      ]) {
+        assert.ok(
+          modalText.includes(expectedText),
+          `Preferences modal must disclose site-wide Functional tool/scope: ${expectedText}`
+        );
+      }
 
       await page.getByTestId("cookie-toggle-functional").click();
       await page.getByRole("button", { name: "Save My Preferences" }).click();

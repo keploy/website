@@ -57,8 +57,14 @@ const COOKIE_CATEGORIES: readonly CookieCategoryItem[] = [
   {
     id: "functional",
     title: "Functional",
-    description: "Enables optional interactive website features.",
-    tools: ["Storylane — interactive product demo on keploy.io/plugins"],
+    description:
+      "Enables optional interactive features across keploy.io, including support chat, blog reader tools, interactive product demos, and embedded videos. Your choice applies across keploy.io; see the Cookie Policy for details.",
+    tools: [
+      "Chatwoot — support chat widget on keploy.io (loads on first click, key, or tap, or after 60 seconds)",
+      "Google Reader Revenue Manager — reader engagement tools on blog pages",
+      "Storylane — interactive product demo on keploy.io/plugins",
+      "YouTube (privacy-enhanced) — embedded videos on keploy.io/thank-you and keploy.io/affiliates-program",
+    ],
   },
 ];
 
@@ -253,6 +259,14 @@ export default function CookieBanner() {
                 {consentMode === "opt_in"
                   ? "In the European Economic Area, the United Kingdom, and Switzerland, or when we cannot tell where you are, optional Analytics, Marketing, and Functional tools are only loaded after you grant consent."
                   : "Outside the European Economic Area, the United Kingdom, and Switzerland, optional Analytics, Marketing, and Functional tools are enabled by default and you can turn any category off here."}
+                {" "}Your preferences apply across keploy.io; see the{" "}
+                <a
+                  href="https://keploy.io/legal/cookie-policy"
+                  className="text-orange-600 hover:text-orange-700 underline"
+                >
+                  Cookie Policy
+                </a>{" "}
+                for details.
               </p>
 
               {COOKIE_CATEGORIES.map((category) => {
