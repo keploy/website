@@ -144,6 +144,14 @@ for (const path of ROUTES) {
   const usSc = usRes.headers.get("set-cookie") || "";
   assert.ok(usSc.includes("keploy_consent_mode=opt_out"), `direct US visit expected opt_out, got: ${usSc}`);
 
+  const noGeoRes = await fetch(`${BASE_URL}/plugins`);
+  assert.equal(noGeoRes.status, 200, "/plugins no-geo expected HTTP 200");
+  const noGeoSc = noGeoRes.headers.get("set-cookie") || "";
+  assert.ok(
+    noGeoSc.includes("keploy_consent_mode=opt_in"),
+    `missing geo header must fail closed to opt_in, got: ${noGeoSc}`
+  );
+
   const dataRes = await fetch(`${BASE_URL}/plugins`, {
     headers: { "x-vercel-ip-country": "US", "x-nextjs-data": "1" },
   });
@@ -152,11 +160,47 @@ for (const path of ROUTES) {
     !dataSc.includes("keploy_consent_mode"),
     `Next.js data request must not set keploy_consent_mode cookie, got: ${dataSc}`
   );
-  console.log("MIDDLEWARE PROXY-HOP OK [/plugins]: US+upstream(opt_in)=opt_in, US=opt_out, x-nextjs-data=no-cookie");
+  console.log(
+    "MIDDLEWARE PROXY-HOP OK [/plugins]: no-geo=opt_in, US+upstream(opt_in)=opt_in, US=opt_out, x-nextjs-data=no-cookie"
+  );
 }
 
 const browser = await chromium.launch({ headless: true });
 try {
+  // 2b. No geo header and no upstream consent header: fails closed to opt_in with banner visible and 0 trackers.
+  {
+    const context = await browser.newContext({});
+    try {
+      const page = await context.newPage();
+      const guard = await attachGuard(page, baseOrigin);
+
+      await page.goto(`${BASE_URL}/plugins`, { waitUntil: "load", timeout: 60000 });
+      await page.getByTestId("cookie-banner").waitFor({ state: "visible", timeout: 15000 });
+      const cookieStr = await page.evaluate(() => document.cookie);
+      assert.ok(
+        cookieStr.includes("keploy_consent_mode=opt_in"),
+        `no-geo browser visit must set keploy_consent_mode=opt_in, got: ${cookieStr}`
+      );
+      assert.ok(
+        !cookieStr.includes("keploy_consent_mode=opt_out"),
+        `no-geo browser visit must not set opt_out, got: ${cookieStr}`
+      );
+      await page.mouse.wheel(0, 1200);
+      await page.getByText("Keploy Interactive Demo: How It Works!").scrollIntoViewIfNeeded().catch(() => {});
+      await page.waitForTimeout(2500);
+      assert.deepEqual(guard.recorded, [], "no-geo /plugins visit must load 0 gated tools/trackers");
+      assert.deepEqual(guard.unmapped, [], "no-geo /plugins visit must make 0 unmapped external requests");
+      assert.equal(
+        await page.locator('iframe[src*="storylane.io"]').count(),
+        0,
+        "no-geo /plugins visit must render 0 Storylane iframes"
+      );
+      console.log("NO_GEO_FAILSAFE_OPT_IN_OK [/plugins]: mode=opt_in banner=true trackers=0 unmapped=0");
+    } finally {
+      await context.close();
+    }
+  }
+
   // 3. DE pre-consent & Reject All on all 4 routes: 0 gated requests (including 0 Storylane) AND 0 unmapped requests.
   for (const path of ROUTES) {
     const context = await browser.newContext({
@@ -243,19 +287,38 @@ try {
       await page.getByRole("button", { name: "Customize" }).click();
       await page.getByRole("heading", { name: "Customize Consent Preferences" }).waitFor({ state: "visible", timeout: 10000 });
 
-      const modalText = await page.getByRole("dialog").innerText();
+      const dialog = page.getByRole("dialog");
+      const modalText = await dialog.innerText();
       for (const expectedText of [
+        "Your preferences apply across keploy.io",
+        "Google Analytics (G-TLL6DW2H6N on main/tool pages; G-GYS09X6KHS on blog pages)",
+        "Microsoft Clarity",
+        "Convert",
+        "Keploy Session Telemetry (telemetry.keploy.io)",
+        "Keploy UI capture: masked session recording",
+        "Meta Pixel",
+        "LinkedIn Insight Tag",
+        "Apollo",
+        "RB2B",
+        "Vector",
         "Chatwoot — support chat widget on keploy.io",
         "Google Reader Revenue Manager — reader engagement tools on blog pages",
         "Storylane — interactive product demo on keploy.io/plugins",
         "YouTube (privacy-enhanced) — embedded videos on keploy.io/thank-you and keploy.io/affiliates-program",
-        "applies across keploy.io",
       ]) {
         assert.ok(
           modalText.includes(expectedText),
-          `Preferences modal must disclose site-wide Functional tool/scope: ${expectedText}`
+          `Preferences modal must disclose site-wide scope/tool: ${expectedText}`
         );
       }
+      const policyLink = dialog.locator('a[href="https://keploy.io/legal/cookie-policy"]');
+      assert.equal(await policyLink.count(), 1, "Preferences modal must include Cookie Policy link");
+      assert.ok(await policyLink.isVisible(), "Preferences modal Cookie Policy link must be visible");
+      assert.equal(
+        await policyLink.getAttribute("href"),
+        "https://keploy.io/legal/cookie-policy",
+        "Preferences modal Cookie Policy link must point to https://keploy.io/legal/cookie-policy"
+      );
 
       await page.getByTestId("cookie-toggle-functional").click();
       await page.getByRole("button", { name: "Save My Preferences" }).click();
