@@ -4,8 +4,10 @@ import Link from 'next/link';
 import Image from "next/image";
 import Demo from "@/public/images/demovscode.gif";
 import StorylaneEmbed from "@/components/vscode-extension/demo";
+import { useCategoryConsent } from "@/components/cookie-consent/use-cookie-consent";
 
 export default function Hero() {
+    const functionalAllowed = useCategoryConsent("functional");
     return (
         <section className="relative">
             <div className="absolute left-1/2 transform -translate-x-1/2 bottom-0 pointer-events-none -z-1" aria-hidden="true">
@@ -75,9 +77,34 @@ export default function Hero() {
                             <p className="flex justify-center text-3xl py-6 text-center">
                                 <b>Keploy Interactive Demo: How It Works!</b>
                             </p>
-                            <div className=" justify-center items-center" style={{height: "80vh"}}>
-                                <StorylaneEmbed/>
-                            </div>
+                            {functionalAllowed ? (
+                                <div className=" justify-center items-center" style={{height: "80vh"}}>
+                                    <StorylaneEmbed/>
+                                </div>
+                            ) : (
+                                <div
+                                    data-testid="storylane-consent-fallback"
+                                    className="flex flex-col items-center justify-center gap-4 max-w-4xl mx-auto"
+                                >
+                                    <Image
+                                        src={Demo}
+                                        alt="Keploy VS Code Extension interactive demo preview"
+                                        className="rounded-lg w-full h-auto border border-gray-200 shadow-sm"
+                                    />
+                                    <p className="text-sm text-gray-600">
+                                        Enable Functional cookies in Cookie settings to load the embedded Storylane walkthrough here, or{" "}
+                                        <a
+                                            href="https://app.storylane.io/demo/yycvc6rwnwtg"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-orange-600 hover:text-orange-700 underline font-medium"
+                                        >
+                                            open the interactive demo in a new tab
+                                        </a>
+                                        .
+                                    </p>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

@@ -7,7 +7,9 @@
     "prebuild": "chmod +x prebuild.sh && ./prebuild.sh",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:unit": "rm -rf /tmp/keploy-website-unit && tsc --module commonjs --target es2020 --esModuleInterop --moduleResolution node --skipLibCheck --outDir /tmp/keploy-website-unit tests/unit/cookie-consent.test.ts && NODE_PATH=./node_modules node --test /tmp/keploy-website-unit/tests/unit/cookie-consent.test.js",
+    "test:consent-e2e": "node scripts/verify-cookie-consent.mjs"
   },
   "dependencies": {
     "@apollo/client": "^3.10.4",
