@@ -1,9 +1,6 @@
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 
-/* Import Google Fonts */
-@import url("https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap");
-
 /* Additional styles */
 @import "additional-styles/utility-patterns.css";
 @import "additional-styles/range-slider.css";
@@ -178,25 +175,25 @@ button {
   }
 
   .courier-prime-regular {
-    font-family: "Courier Prime", monospace;
+    font-family: var(--font-courier-prime), "Courier Prime", monospace;
     font-weight: 400;
     font-style: normal;
   }
 
   .courier-prime-bold {
-    font-family: "Courier Prime", monospace;
+    font-family: var(--font-courier-prime), "Courier Prime", monospace;
     font-weight: 700;
     font-style: normal;
   }
 
   .courier-prime-regular-italic {
-    font-family: "Courier Prime", monospace;
+    font-family: var(--font-courier-prime), "Courier Prime", monospace;
     font-weight: 400;
     font-style: italic;
   }
 
   .courier-prime-bold-italic {
-    font-family: "Courier Prime", monospace;
+    font-family: var(--font-courier-prime), "Courier Prime", monospace;
     font-weight: 700;
     font-style: italic;
   }

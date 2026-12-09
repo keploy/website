@@ -18,5 +18,19 @@ jobs:
       - name: Install Dependencies
         run: npm install
 
+      - name: Run Cookie Consent Unit Tests
+        run: npm run test:unit
+
       - name: Build Next.js App
         run: npm run build
+
+      - name: Run Cookie Consent E2E Probe
+        run: |
+          mkdir -p /tmp/pw-runner
+          npm --prefix /tmp/pw-runner install --no-save playwright@1.62.1
+          /tmp/pw-runner/node_modules/.bin/playwright install --with-deps chromium
+          npx --no-install next start -p 3000 > /tmp/next-consent-e2e.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
+          curl -sf --retry 30 --retry-delay 1 --retry-connrefused "http://127.0.0.1:3000/plugins" >/dev/null
+          NODE_PATH=/tmp/pw-runner/node_modules BASE_URL=http://127.0.0.1:3000 npm run test:consent-e2e

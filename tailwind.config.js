@@ -155,7 +155,7 @@ module.exports = {
           "sans-serif",
         ],
         pencil: ["Pencil", "sans-serif"],
-        courier: ["Courier Prime", "monospace"],
+        courier: ["var(--font-courier-prime)", "monospace"],
       },
       fontSize: {
         xs: "0.75rem",

@@ -5,6 +5,7 @@ import CNCF from '@/public/images/cncf-landscape.png'
 
 import GSA from '@/public/images/gsa.png'
 import Image from "next/image";
+import CookieSettingsButton from "@/components/cookie-consent/CookieSettingsButton";
 
 export default function ConfFooter() {
   return (
@@ -88,7 +89,13 @@ export default function ConfFooter() {
                 <Link href="https://keploy.io/docs/security/" className="text-neutral-300 hover:text-primary-300 transition duration-150 ease-in-out">Security</Link>
               </li>
               <li className="mb-2">
-                <Link href="https://keploy.io/docs/privacy-policy/" className="text-neutral-300 hover:text-primary-300 transition duration-150 ease-in-out">Privacy Policy</Link>
+                <Link href="https://keploy.io/legal/privacy-policy" className="text-neutral-300 hover:text-primary-300 transition duration-150 ease-in-out">Privacy Policy</Link>
+              </li>
+              <li className="mb-2">
+                <Link href="https://keploy.io/legal/cookie-policy" className="text-neutral-300 hover:text-primary-300 transition duration-150 ease-in-out">Cookie Policy</Link>
+              </li>
+              <li className="mb-2">
+                <CookieSettingsButton className="text-neutral-300 hover:text-primary-300 transition duration-150 ease-in-out" />
               </li>
             </ul>
           </div>
