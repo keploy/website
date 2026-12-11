@@ -19,7 +19,7 @@ export default function Privacy() {
 
             {/* Form */}
             <div>
-              Keploy, Inc. Privacy Policy Last updated: June 8th, 2023 Keploy
+              Keploy Inc Privacy Policy Last updated: June 8th, 2023 Keploy
               Inc. operates https://keploy.io and https://keploy.io/docs (the
               "Sites"). This page informs you of our policies regarding the
               collection, use and disclosure of Personal Information we receive
