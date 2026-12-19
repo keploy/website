@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Directory } from '@/components/atg/Editor/utils/file-manager';
 import { createFileStructure } from '@/components/atg/Editor/utils/File-Structure';
 import { join } from 'path';
-import { existsSync,readdirSync } from 'fs';
+import { existsSync } from 'fs';
 
 interface ErrorResponse {
   message: string;
@@ -27,42 +27,17 @@ export async function GET(
     return NextResponse.json({ message: 'Invalid or missing project key' }, { status: 400 });
   }
 
-  const basePath = process.cwd();
-  const projectPath = join(basePath, pathsMap[projectKey]); // find the project map 
+  const projectPath = join(process.cwd(), pathsMap[projectKey]);
 
-  console.log("projectInMap", pathsMap[projectKey]);
-  console.log("basePath", basePath);
-  console.log("projectPath", projectPath); // check the path
-
-  
-  console.log('Available directories(basepath):', readdirSync(basePath));
-  console.log('Available directories(components):', readdirSync(join(basePath, 'components')));
-  console.log('Available directories(atg):', readdirSync(join(basePath, 'components/atg')));
-  console.log('Available directories(demo-projects):', readdirSync(join(basePath, 'components/atg/demo-projects')));
-  console.log('Available directories(projects):', readdirSync(join(basePath, 'components/atg/demo-projects/projects')));
-  console.log('Available directories(projectPath):', readdirSync(projectPath));
-
-
-  // Check if path exists before proceeding
-  if (!existsSync(projectPath)) {
-    console.error(`Path does not exist: ${projectPath}`);
-    return new NextResponse(JSON.stringify({ 
-      error: 'Project path not found',
-      path: projectPath 
-    }), {
-      status: 404,
-      headers: { 'Content-Type': 'application/json' }
-    });
-  }
-  
   try {
+    if (!existsSync(projectPath)) {
+      return NextResponse.json({ message: 'Project not available' }, { status: 404 });
+    }
+
     const rootDir = createFileStructure(projectPath);
     return NextResponse.json(rootDir);
   } catch (error) {
     console.error('Error in createFileStructure:', error);
-    return new NextResponse(JSON.stringify({ error: 'Error in Generating Path' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' }
-    });
+    return NextResponse.json({ message: 'Unable to create project structure' }, { status: 500 });
   }
 }
