@@ -2,6 +2,7 @@ import { Directory, Type } from "./file-manager";
 import { Dispatch, SetStateAction } from "react";
 import { fetchTest , fetchReport } from "@/app/api/automatic-test-generator/Subscription";
 import { fetchDetailedReport } from "@/app/api/automatic-test-generator/Subscription";
+import { formatTimezoneOffset } from "./format-timezone-offset";
 // Section 1: Utility Functions
 // Utility function to generate unique IDs
 const generateUniqueId = (): string => {
@@ -20,11 +21,7 @@ export const replaceDates = (str: string): string => {
       const hours = String(date.getHours()).padStart(2, "0");
       const minutes = String(date.getMinutes()).padStart(2, "0");
       const seconds = String(date.getSeconds()).padStart(2, "0");
-      const timeZoneOffset = -date.getTimezoneOffset() / 60;
-      const timeZone =
-        (timeZoneOffset >= 0 ? "+" : "") +
-        String(timeZoneOffset).padStart(2, "0") +
-        ":00";
+      const timeZone = formatTimezoneOffset(-date.getTimezoneOffset());
       return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}${timeZone}`;
     }
   );
